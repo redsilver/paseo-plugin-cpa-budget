@@ -48,7 +48,8 @@ export function parseSubscription(body: unknown): BudgetStatus {
   const sub = (body as { subscription?: any })?.subscription;
   if (!sub || sub.unlimited) return { state: "none", blocked: false, windows: [] };
   const windows = (sub.windows ?? []).flatMap((w: any) => {
-    const usd = (w.dimensions ?? []).find((d: any) => d.metric === "amount_usd");
+    // cpa-key-billing 1.5 renamed "amount_usd" to "amount" and added a currency.
+    const usd = (w.dimensions ?? []).find((d: any) => d.metric === "amount_usd" || (d.metric === "amount" && (d.currency ?? "USD") === "USD"));
     if (!usd) return [];
     return [{
       name: String(w.name ?? ""),
