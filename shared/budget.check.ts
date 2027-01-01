@@ -20,5 +20,13 @@ const full = parseSubscription(sub([win("5 ore", 18, 18), win("Settimana", 30, 2
 assert.match(pillLabel(full)!, /^Esaurito fino alle \d\d:\d\d$/);
 
 assert.equal(parseSubscription(sub([win("5 ore", 0, 18, false)])).windows[0].endAt, null);
+// cpa-key-billing 1.5: same window, metric "amount" with a currency; other currencies are not dollars.
+const v15 = (currency: string) => {
+  const w = win("5 ore", 4.5, 18);
+  return parseSubscription(sub([{ ...w, dimensions: [{ ...w.dimensions[0], metric: "amount", currency }] }]));
+};
+assert.equal(pillLabel(v15("USD")), "5h 25%");
+assert.equal(v15("CNY").windows.length, 0);
+
 assert.equal(pillLabel({ state: "none", blocked: false, windows: [] }), null);
 console.log("ok");
